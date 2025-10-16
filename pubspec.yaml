@@ -1,0 +1,27 @@
+name: heart_rate_chart
+description: A lightweight Flutter heart‑rate range chart (hour buckets + spikes) with rich customization.
+version: 1.0.0
+repository: https://github.com/manburenshenglu/heart_rate_chart
+homepage: https://github.com/manburenshenglu/heart_rate_chart
+issue_tracker: https://github.com/manburenshenglu/heart_rate_chart/issues
+
+topics:
+  - chart
+  - health
+  - heart-rate
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  # Add assets here if needed
