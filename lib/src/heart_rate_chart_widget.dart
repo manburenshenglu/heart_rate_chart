@@ -271,7 +271,7 @@ class _HeartChartPainter extends CustomPainter {
   }
 
   void _drawAxisLabels(Canvas canvas, Size size) {
-    // Y labels
+    // Y labels (unchanged)
     final ticks = config.yTicks ?? [config.minY, 100, config.maxY];
     for (final v in ticks) {
       final label = (config.yLabelFormatter?.call(v)) ?? v.toString();
@@ -283,14 +283,16 @@ class _HeartChartPainter extends CustomPainter {
       tp.paint(canvas, Offset(style.padding.left - tp.width - 6, y));
     }
 
-    // X labels
+    // X labels — use new formatter
     for (final hour in config.xHourTicks.where((h) => h != 24)) {
-      final label = (config.xHourLabelFormatter?.call(hour)) ?? hour.toString().padLeft(2, '0');
+      final time = DateTime(start.year, start.month, start.day, hour);
+      final label = config.xTimeLabelFormatter?.call(time)
+          ?? '${time.hour.toString().padLeft(2, '0')}:00';
       final tp = TextPainter(
         text: TextSpan(text: label, style: axisLabelStyle),
         textDirection: TextDirection.ltr,
       )..layout();
-      final x = _xLocal(DateTime(start.year, start.month, start.day, hour), size) - tp.width / 2;
+      final x = _xLocal(time, size) - tp.width / 2;
       tp.paint(canvas, Offset(x, size.height - style.padding.bottom + 4));
     }
   }

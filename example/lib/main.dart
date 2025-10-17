@@ -16,8 +16,11 @@ class DemoApp extends StatelessWidget {
       final min = 55 + (h % 5) * 3;
       final max = min + 30 + (h % 3) * 10;
       return BucketWithSpikes(
-        HeartRateBucket(time: t, minBpm: min, maxBpm: max, medianBpm: (min + max) ~/ 2),
-        h % 6 == 0 ? [HeartSpike(t.add(const Duration(minutes: 30)), max + 30)] : const [],
+        HeartRateBucket(
+            time: t, minBpm: min, maxBpm: max, medianBpm: (min + max) ~/ 2),
+        h % 6 == 0
+            ? [HeartSpike(t.add(const Duration(minutes: 30)), max + 30)]
+            : const [],
       );
     });
 
@@ -29,7 +32,8 @@ class DemoApp extends StatelessWidget {
             height: 260,
             child: HeartRateChart(
               buckets: data,
-              range: DateTimeRange(start: start, end: start.add(const Duration(days: 1))),
+              range: DateTimeRange(
+                  start: start, end: start.add(const Duration(days: 1))),
               style: const HeartRateChartStyle(
                 barWidthFactor: 0.55,
                 spikeRadius: 5,
@@ -39,13 +43,16 @@ class DemoApp extends StatelessWidget {
                 maxY: 200,
                 showMedianLine: true,
                 yTicks: const [40, 100, 160, 200],
+                xTimeLabelFormatter: (t) =>
+                    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
                 tooltipFormatter: (d) =>
                     '${d.minBpm}–${d.maxBpm} bpm (median: ${d.medianBpm ?? '-'} )\n'
                     '${d.start.hour.toString().padLeft(2, '0')}:00 – '
                     '${d.end.hour.toString().padLeft(2, '0')}:00',
               ),
               onTapBucket: (b) {
-                debugPrint('Tapped bucket @ ${b.time}: ${b.minBpm}–${b.maxBpm}');
+                debugPrint(
+                    'Tapped bucket @ ${b.time}: ${b.minBpm}–${b.maxBpm}');
               },
             ),
           ),
@@ -54,9 +61,6 @@ class DemoApp extends StatelessWidget {
     );
   }
 }
-
-
-import 'package:health/health.dart' as hp; // only for type hints in example comments
 
 class _Comparison extends StatelessWidget {
   const _Comparison({super.key});
@@ -72,8 +76,11 @@ class _Comparison extends StatelessWidget {
       final min = 55 + (h % 5) * 3;
       final max = min + 30 + (h % 3) * 10;
       return BucketWithSpikes(
-        HeartRateBucket(time: t, minBpm: min, maxBpm: max, medianBpm: (min + max) ~/ 2),
-        h % 6 == 0 ? [HeartSpike(t.add(const Duration(minutes: 30)), max + 30)] : const [],
+        HeartRateBucket(
+            time: t, minBpm: min, maxBpm: max, medianBpm: (min + max) ~/ 2),
+        h % 6 == 0
+            ? [HeartSpike(t.add(const Duration(minutes: 30)), max + 30)]
+            : const [],
       );
     });
 
@@ -84,28 +91,41 @@ class _Comparison extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Exclude spikes from bars (default)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('Exclude spikes from bars (default)',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             SizedBox(
               height: 220,
               child: HeartRateChart(
                 buckets: base,
-                range: DateTimeRange(start: start, end: start.add(const Duration(days: 1))),
+                range: DateTimeRange(
+                    start: start, end: start.add(const Duration(days: 1))),
                 style: const HeartRateChartStyle(barWidthFactor: 0.55),
-                config: const HeartRateChartConfig(minY: 40, maxY: 200, showMedianLine: true),
+                config: const HeartRateChartConfig(
+                    minY: 40, maxY: 200, showMedianLine: true),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Include spikes in bars', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('Include spikes in bars',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             SizedBox(
               height: 220,
               child: HeartRateChart(
-                buckets: base.map((b) => BucketWithSpikes(
-                  HeartRateBucket(time: b.bucket.time, minBpm: b.bucket.minBpm, maxBpm: b.bucket.maxBpm, medianBpm: b.bucket.medianBpm),
-                  b.spikes,
-                )).toList(),
-                range: DateTimeRange(start: start, end: start.add(const Duration(days: 1))),
-                style: const HeartRateChartStyle(barWidthFactor: 0.55, barColor: Color(0xffe91e63)),
-                config: const HeartRateChartConfig(minY: 40, maxY: 200, showMedianLine: true),
+                buckets: base
+                    .map((b) => BucketWithSpikes(
+                          HeartRateBucket(
+                              time: b.bucket.time,
+                              minBpm: b.bucket.minBpm,
+                              maxBpm: b.bucket.maxBpm,
+                              medianBpm: b.bucket.medianBpm),
+                          b.spikes,
+                        ))
+                    .toList(),
+                range: DateTimeRange(
+                    start: start, end: start.add(const Duration(days: 1))),
+                style: const HeartRateChartStyle(
+                    barWidthFactor: 0.55, barColor: Color(0xffe91e63)),
+                config: const HeartRateChartConfig(
+                    minY: 40, maxY: 200, showMedianLine: true),
               ),
             ),
           ],

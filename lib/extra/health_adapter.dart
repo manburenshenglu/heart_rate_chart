@@ -1,3 +1,4 @@
+// ignore_for_file: unused_import, depend_on_referenced_packages, uri_does_not_exist
 // Optional adapter for `package:health`
 // Place health dependency in your app:  flutter pub add health
 // Then import this file: import 'package:heart_rate_chart/extra/health_adapter.dart';
@@ -9,10 +10,11 @@ import 'dart:math' as math;
 import 'package:health/health.dart';
 import '../heart_rate_chart.dart';
 
-/// 将 health 插件采样按固定区间聚合为 BucketWithSpikes 列表。
-/// - [samples]: HealthDataPoint 列表（需 type == HEART_RATE，单位 bpm）
-/// - [interval]: 分桶时长（默认 60 分钟）
-/// - [k]: 离群点敏感度（越小越敏感，默认 3）
+/// Utility: Converts health plugin(https://pub.dev/packages/health) data [HealthDataPoint] into a list of [BucketWithSpikes]
+/// that can be used directly by [HeartRateChart].
+/// - [samples]: List of HealthDataPoint (must have type == HEART_RATE, unit in bpm)
+/// - [interval]: Bucket duration (default: 60 minutes)
+/// - [k]: Outlier sensitivity factor (the smaller, the more sensitive; default: 3)
 List<BucketWithSpikes> toBucketsWithSpikes(
   List<HealthDataPoint> samples, {
   Duration interval = const Duration(minutes: 60),
