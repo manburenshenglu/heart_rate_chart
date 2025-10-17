@@ -3,7 +3,10 @@
 [English](README.md) | [中文](README_zh.md)
 
 A lightweight Flutter heart‑rate range chart with spikes & hover tooltip. Optimized for day‑view hour buckets, customizable via `HeartRateChartStyle` & `HeartRateChartConfig`.
+### 💡 Usage Tip
 
+This component can be **directly adapted to the [`health`](https://pub.dev/packages/health) plugin** for heart rate data acquisition.  
+At the end of this document, you’ll find an example showing how to convert raw heart rate samples into the `BucketWithSpikes` structure used by the `HeartRateChart` component.
 ![preview](screenshots/preview.jpg)
 
 ## Install

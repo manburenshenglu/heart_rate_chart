@@ -1,14 +1,12 @@
-// ignore_for_file: unused_import, depend_on_referenced_packages, uri_does_not_exist
 // Optional adapter for `package:health`
 // Place health dependency in your app:  flutter pub add health
-// Then import this file: import 'package:heart_rate_chart/extra/health_adapter.dart';
-//
 // Note: The main package does NOT depend on `health`. This file lives in `lib/extra/`
 // and is excluded from this package's analyzer to keep core deps minimal.
 
 import 'dart:math' as math;
+
 import 'package:health/health.dart';
-import '../heart_rate_chart.dart';
+import 'package:heart_rate_chart/heart_rate_chart.dart';
 
 /// Utility: Converts health plugin(https://pub.dev/packages/health) data [HealthDataPoint] into a list of [BucketWithSpikes]
 /// that can be used directly by [HeartRateChart].
@@ -24,9 +22,7 @@ List<BucketWithSpikes> toBucketsWithSpikes(
   if (samples.isEmpty) return [];
 
   // 只取心率类型并按时间排序
-  samples = samples
-      .where((s) => s.type == HealthDataType.HEART_RATE)
-      .toList()
+  samples = samples.where((s) => s.type == HealthDataType.HEART_RATE).toList()
     ..sort((a, b) => a.dateFrom.compareTo(b.dateFrom));
 
   final now = DateTime.now();
@@ -37,7 +33,8 @@ List<BucketWithSpikes> toBucketsWithSpikes(
   for (var s in samples) {
     final diff = s.dateFrom.difference(startOfDay).inMinutes;
     final bucketIndex = diff ~/ interval.inMinutes;
-    final bucketStart = startOfDay.add(Duration(minutes: bucketIndex * interval.inMinutes));
+    final bucketStart =
+        startOfDay.add(Duration(minutes: bucketIndex * interval.inMinutes));
     grouped.putIfAbsent(bucketStart, () => []).add(s);
   }
 
@@ -60,7 +57,9 @@ List<BucketWithSpikes> toBucketsWithSpikes(
 
     // 平均值和标准差
     final mean = values.reduce((a, b) => a + b) / values.length;
-    final variance = values.map((v) => math.pow(v - mean, 2)).reduce((a, b) => a + b) / values.length;
+    final variance =
+        values.map((v) => math.pow(v - mean, 2)).reduce((a, b) => a + b) /
+            values.length;
     final std = math.sqrt(variance);
 
     // 找离群点（>|x-mean| > k*std）
@@ -70,13 +69,15 @@ List<BucketWithSpikes> toBucketsWithSpikes(
           if (v == null) return false;
           return (v - mean).abs() > k * std;
         })
-        .map((s) => HeartSpike(s.dateFrom, ((s.value as NumericHealthValue).numericValue ?? 0).round()))
+        .map((s) => HeartSpike(s.dateFrom,
+            ((s.value as NumericHealthValue).numericValue ?? 0).round()))
         .toList();
 
     // 去掉离群点后再算 min/max
-    final normalValues = values.where((v) => (v - mean).abs() <= k * std).toList()
-      ..sort();
-    final useVals = includeSpikesInBars || normalValues.isEmpty ? values : normalValues;
+    final normalValues =
+        values.where((v) => (v - mean).abs() <= k * std).toList()..sort();
+    final useVals =
+        includeSpikesInBars || normalValues.isEmpty ? values : normalValues;
     final bucket = HeartRateBucket(
       time: e.key,
       minBpm: useVals.first,
@@ -91,7 +92,6 @@ List<BucketWithSpikes> toBucketsWithSpikes(
   return out;
 }
 
-
 /// 使用 IQR（四分位距）检测离群点的聚合版本：
 /// - IQR = Q3 - Q1（Q1 为下四分位数，Q3 为上四分位数）
 /// - v < Q1 - iqrK*IQR 或 v > Q3 + iqrK*IQR 视为离群点（默认 iqrK=1.5）
@@ -104,9 +104,7 @@ List<BucketWithSpikes> toBucketsWithSpikesIQR(
   if (samples.isEmpty) return [];
 
   // 只取心率类型并按时间排序
-  samples = samples
-      .where((s) => s.type == HealthDataType.HEART_RATE)
-      .toList()
+  samples = samples.where((s) => s.type == HealthDataType.HEART_RATE).toList()
     ..sort((a, b) => a.dateFrom.compareTo(b.dateFrom));
 
   final now = DateTime.now();
@@ -119,7 +117,8 @@ List<BucketWithSpikes> toBucketsWithSpikesIQR(
     if (v == null) continue;
     final diff = s.dateFrom.difference(startOfDay).inMinutes;
     final bucketIndex = diff ~/ interval.inMinutes;
-    final bucketStart = startOfDay.add(Duration(minutes: bucketIndex * interval.inMinutes));
+    final bucketStart =
+        startOfDay.add(Duration(minutes: bucketIndex * interval.inMinutes));
     grouped.putIfAbsent(bucketStart, () => []).add(v.round());
   }
 
@@ -134,12 +133,12 @@ List<BucketWithSpikes> toBucketsWithSpikesIQR(
       final n = xs.length;
       if (n == 0) return double.nan;
       if (n % 2 == 1) return xs[n ~/ 2].toDouble();
-      return (xs[n // 2 - 1] + xs[n // 2]) / 2.0;
+      return (xs[n ~/ 2 - 1].toDouble() + xs[n ~/ 2].toDouble()) / 2.0;
     }
 
     List<int> _lower(List<int> xs) {
       final n = xs.length;
-      final mid = n // 2;
+      final mid = n ~/ 2; // 使用 ~/ 表示取整除法
       if (n % 2 == 1) {
         return xs.sublist(0, mid); // 不含中位数
       } else {
@@ -149,7 +148,7 @@ List<BucketWithSpikes> toBucketsWithSpikesIQR(
 
     List<int> _upper(List<int> xs) {
       final n = xs.length;
-      final mid = n // 2;
+      final mid = n ~/ 2;
       if (n % 2 == 1) {
         return xs.sublist(mid + 1); // 不含中位数
       } else {
@@ -198,7 +197,8 @@ List<BucketWithSpikes> toBucketsWithSpikesIQR(
     }
 
     out.add(BucketWithSpikes(
-      HeartRateBucket(time: e.key, minBpm: minVal, maxBpm: maxVal, medianBpm: med),
+      HeartRateBucket(
+          time: e.key, minBpm: minVal, maxBpm: maxVal, medianBpm: med),
       spikes,
     ));
   }
@@ -207,23 +207,60 @@ List<BucketWithSpikes> toBucketsWithSpikesIQR(
   return out;
 }
 
-
 /// ======== Interval Presets (Std-Dev) ========
-List<BucketWithSpikes> toBuckets5Min(List<HealthDataPoint> samples, {double k = 3, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikes(samples, interval: const Duration(minutes: 5), k: k, includeSpikesInBars: includeSpikesInBars);
-List<BucketWithSpikes> toBuckets15Min(List<HealthDataPoint> samples, {double k = 3, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikes(samples, interval: const Duration(minutes: 15), k: k, includeSpikesInBars: includeSpikesInBars);
-List<BucketWithSpikes> toBuckets30Min(List<HealthDataPoint> samples, {double k = 3, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikes(samples, interval: const Duration(minutes: 30), k: k, includeSpikesInBars: includeSpikesInBars);
-List<BucketWithSpikes> toBuckets60Min(List<HealthDataPoint> samples, {double k = 3, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikes(samples, interval: const Duration(minutes: 60), k: k, includeSpikesInBars: includeSpikesInBars);
+List<BucketWithSpikes> toBuckets5Min(List<HealthDataPoint> samples,
+        {double k = 3, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikes(samples,
+        interval: const Duration(minutes: 5),
+        k: k,
+        includeSpikesInBars: includeSpikesInBars);
+
+List<BucketWithSpikes> toBuckets15Min(List<HealthDataPoint> samples,
+        {double k = 3, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikes(samples,
+        interval: const Duration(minutes: 15),
+        k: k,
+        includeSpikesInBars: includeSpikesInBars);
+
+List<BucketWithSpikes> toBuckets30Min(List<HealthDataPoint> samples,
+        {double k = 3, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikes(samples,
+        interval: const Duration(minutes: 30),
+        k: k,
+        includeSpikesInBars: includeSpikesInBars);
+
+List<BucketWithSpikes> toBuckets60Min(List<HealthDataPoint> samples,
+        {double k = 3, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikes(samples,
+        interval: const Duration(minutes: 60),
+        k: k,
+        includeSpikesInBars: includeSpikesInBars);
 
 /// ======== Interval Presets (IQR) ========
-List<BucketWithSpikes> toBuckets5MinIQR(List<HealthDataPoint> samples, {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikesIQR(samples, interval: const Duration(minutes: 5), iqrK: iqrK, includeSpikesInBars: includeSpikesInBars);
-List<BucketWithSpikes> toBuckets15MinIQR(List<HealthDataPoint> samples, {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikesIQR(samples, interval: const Duration(minutes: 15), iqrK: iqrK, includeSpikesInBars: includeSpikesInBars);
-List<BucketWithSpikes> toBuckets30MinIQR(List<HealthDataPoint> samples, {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikesIQR(samples, interval: const Duration(minutes: 30), iqrK: iqrK, includeSpikesInBars: includeSpikesInBars);
-List<BucketWithSpikes> toBuckets60MinIQR(List<HealthDataPoint> samples, {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
-    toBucketsWithSpikesIQR(samples, interval: const Duration(minutes: 60), iqrK: iqrK, includeSpikesInBars: includeSpikesInBars);
+List<BucketWithSpikes> toBuckets5MinIQR(List<HealthDataPoint> samples,
+        {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikesIQR(samples,
+        interval: const Duration(minutes: 5),
+        iqrK: iqrK,
+        includeSpikesInBars: includeSpikesInBars);
+
+List<BucketWithSpikes> toBuckets15MinIQR(List<HealthDataPoint> samples,
+        {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikesIQR(samples,
+        interval: const Duration(minutes: 15),
+        iqrK: iqrK,
+        includeSpikesInBars: includeSpikesInBars);
+
+List<BucketWithSpikes> toBuckets30MinIQR(List<HealthDataPoint> samples,
+        {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikesIQR(samples,
+        interval: const Duration(minutes: 30),
+        iqrK: iqrK,
+        includeSpikesInBars: includeSpikesInBars);
+
+List<BucketWithSpikes> toBuckets60MinIQR(List<HealthDataPoint> samples,
+        {double iqrK = 1.5, bool includeSpikesInBars = false}) =>
+    toBucketsWithSpikesIQR(samples,
+        interval: const Duration(minutes: 60),
+        iqrK: iqrK,
+        includeSpikesInBars: includeSpikesInBars);

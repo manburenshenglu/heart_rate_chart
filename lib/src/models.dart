@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart';
 /// A heart-rate bucket representing a time range (e.g., one hour)
 @immutable
 class HeartRateBucket {
-  final DateTime time;   // bucket start time
-  final int minBpm;      // min within bucket
-  final int maxBpm;      // max within bucket
-  final int? medianBpm;  // optional median/avg
+  final DateTime time; // bucket start time
+  final int minBpm; // min within bucket
+  final int maxBpm; // max within bucket
+  final int? medianBpm; // optional median/avg
 
   const HeartRateBucket({
     required this.time,

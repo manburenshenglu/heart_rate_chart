@@ -5,7 +5,7 @@
   "packages": [
     {
       "name": "heart_rate_chart",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "dependencies": [
         "flutter"
       ],

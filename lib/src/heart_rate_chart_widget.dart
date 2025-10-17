@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'models.dart';
 import 'style.dart';
+
 /// heart rate chart widget
 /// see [HeartRateChartStyle] and [HeartRateChartConfig] for customization
 /// date：2025/10/16 17:43
@@ -10,11 +11,11 @@ class HeartRateChart extends StatefulWidget {
   const HeartRateChart({
     super.key,
     required this.buckets,
-    this.range,                 // null => today
+    this.range, // null => today
     this.style = const HeartRateChartStyle(),
     this.config = const HeartRateChartConfig(),
-    this.onHoverBucket,         // hover/move (desktop/web)
-    this.onTapBucket,           // tap select (mobile)
+    this.onHoverBucket, // hover/move (desktop/web)
+    this.onTapBucket, // tap select (mobile)
   });
 
   final List<BucketWithSpikes> buckets;
@@ -49,7 +50,8 @@ class _HeartRateChartState extends State<HeartRateChart>
     super.didUpdateWidget(oldWidget);
     if (widget.config.animate &&
         (oldWidget.buckets != widget.buckets ||
-         oldWidget.config.animationDuration != widget.config.animationDuration)) {
+            oldWidget.config.animationDuration !=
+                widget.config.animationDuration)) {
       _ctrl
         ..duration = widget.config.animationDuration
         ..forward(from: 0);
@@ -79,16 +81,19 @@ class _HeartRateChartState extends State<HeartRateChart>
     final s = widget.style;
     final c = widget.config;
 
-    final gridColor = s.gridColor ?? theme.colorScheme.outlineVariant.withValues(alpha: 0.6);
+    final gridColor =
+        s.gridColor ?? theme.colorScheme.outlineVariant.withValues(alpha: 0.6);
     final barColor = s.barColor ?? const Color(0xffff2d55);
     final spikeColor = s.spikeColor ?? barColor;
     final tooltipBg = s.tooltipBg ?? theme.colorScheme.surface;
     final tooltipBorder = s.tooltipBorder ?? gridColor.withValues(alpha: 0.5);
     final tooltipText = s.tooltipTextStyle ??
-        theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurface) ??
+        theme.textTheme.labelMedium
+            ?.copyWith(color: theme.colorScheme.onSurface) ??
         const TextStyle(fontSize: 12);
     final axisStyle = s.axisLabelStyle ??
-        theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline) ??
+        theme.textTheme.labelSmall
+            ?.copyWith(color: theme.colorScheme.outline) ??
         const TextStyle(fontSize: 11, color: Colors.grey);
 
     return LayoutBuilder(
@@ -121,7 +126,8 @@ class _HeartRateChartState extends State<HeartRateChart>
               tooltipBorder: tooltipBorder,
               tooltipTextStyle: tooltipText,
               axisLabelStyle: axisStyle,
-              progress: CurvedAnimation(parent: _ctrl, curve: c.animationCurve).value,
+              progress:
+                  CurvedAnimation(parent: _ctrl, curve: c.animationCurve).value,
               hoverX: _hoverX,
               bucketWidth: bucketWidth,
             ),
@@ -140,9 +146,11 @@ class _HeartRateChartState extends State<HeartRateChart>
   ) {
     if (hoverX == null || widget.buckets.isEmpty) return null;
     final xs = widget.buckets
-        .map((b) => MapEntry(b, _xForGlobal(b.bucket.time, size, s.padding, _start, _end)))
+        .map((b) => MapEntry(
+            b, _xForGlobal(b.bucket.time, size, s.padding, _start, _end)))
         .toList()
-      ..sort((a, b) => (a.value - hoverX).abs().compareTo((b.value - hoverX).abs()));
+      ..sort((a, b) =>
+          (a.value - hoverX).abs().compareTo((b.value - hoverX).abs()));
     return xs.first.key;
   }
 }
@@ -184,8 +192,10 @@ class _HeartChartPainter extends CustomPainter {
   final double? hoverX;
   final double bucketWidth;
 
-  double _xLocal(DateTime t, Size size) => _xForGlobal(t, size, style.padding, start, end);
-  double _yLocal(num v, Size size) => _yForGlobal(v, size, style.padding, config.minY, config.maxY);
+  double _xLocal(DateTime t, Size size) =>
+      _xForGlobal(t, size, style.padding, start, end);
+  double _yLocal(num v, Size size) =>
+      _yForGlobal(v, size, style.padding, config.minY, config.maxY);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -211,8 +221,10 @@ class _HeartChartPainter extends CustomPainter {
       for (final v in ticks) {
         final y = _yLocal(v, size);
         final w = (v == 100) ? 1.2 : 1.0;
-        canvas.drawLine(Offset(style.padding.left, y),
-            Offset(size.width - style.padding.right, y), paint..strokeWidth = w);
+        canvas.drawLine(
+            Offset(style.padding.left, y),
+            Offset(size.width - style.padding.right, y),
+            paint..strokeWidth = w);
       }
     }
 
@@ -222,7 +234,8 @@ class _HeartChartPainter extends CustomPainter {
         final t = DateTime(start.year, start.month, start.day, h.clamp(0, 24));
         final x = _xLocal(t, size);
         final p = Paint()
-          ..color = gridColor.withValues(alpha: (h == 0 || h == 24) ? 0.6 : 0.35)
+          ..color =
+              gridColor.withValues(alpha: (h == 0 || h == 24) ? 0.6 : 0.35)
           ..strokeWidth = 1;
         canvas.drawLine(Offset(x, style.padding.top),
             Offset(x, size.height - style.padding.bottom), p);
@@ -244,7 +257,8 @@ class _HeartChartPainter extends CustomPainter {
         yMax,
       );
 
-      final rr = RRect.fromRectAndRadius(rect, Radius.circular(style.barRadius));
+      final rr =
+          RRect.fromRectAndRadius(rect, Radius.circular(style.barRadius));
       canvas.drawRRect(rr, paint);
 
       if (config.showMedianLine && b.bucket.medianBpm != null) {
@@ -252,8 +266,8 @@ class _HeartChartPainter extends CustomPainter {
         final line = Paint()
           ..color = Colors.white
           ..strokeWidth = 1.2;
-        canvas.drawLine(Offset(x + 1.5, yMed),
-            Offset(x + bucketWidth - 1.5, yMed), line);
+        canvas.drawLine(
+            Offset(x + 1.5, yMed), Offset(x + bucketWidth - 1.5, yMed), line);
       }
     }
   }
@@ -263,7 +277,8 @@ class _HeartChartPainter extends CustomPainter {
     final paint = Paint()..color = spikeColor;
     for (var bucket in buckets) {
       for (final s in bucket.spikes) {
-        final x = _xForGlobal(s.time, size, style.padding, start, end) + bucketWidth / 2;
+        final x = _xForGlobal(s.time, size, style.padding, start, end) +
+            bucketWidth / 2;
         final y = _yLocal(s.bpm * progress, size);
         canvas.drawCircle(Offset(x, y), style.spikeRadius, paint);
       }
@@ -286,8 +301,8 @@ class _HeartChartPainter extends CustomPainter {
     // X labels — use new formatter
     for (final hour in config.xHourTicks.where((h) => h != 24)) {
       final time = DateTime(start.year, start.month, start.day, hour);
-      final label = config.xTimeLabelFormatter?.call(time)
-          ?? '${time.hour.toString().padLeft(2, '0')}:00';
+      final label = config.xTimeLabelFormatter?.call(time) ??
+          '${time.hour.toString().padLeft(2, '0')}:00';
       final tp = TextPainter(
         text: TextSpan(text: label, style: axisLabelStyle),
         textDirection: TextDirection.ltr,
@@ -304,7 +319,8 @@ class _HeartChartPainter extends CustomPainter {
     final centers = buckets
         .map((b) => MapEntry(b, _xLocal(b.bucket.time, size) + bucketWidth / 2))
         .toList()
-      ..sort((a, b) => (a.value - hoverX!).abs().compareTo((b.value - hoverX!).abs()));
+      ..sort((a, b) =>
+          (a.value - hoverX!).abs().compareTo((b.value - hoverX!).abs()));
 
     final target = centers.first.key;
     final x = centers.first.value;
@@ -329,7 +345,7 @@ class _HeartChartPainter extends CustomPainter {
 
     final text = config.tooltipFormatter?.call(tooltipData) ??
         '${target.bucket.minBpm}–${target.bucket.maxBpm} bpm\n'
-        '${_hhmm(startT)} – ${_hhmm(endT)}';
+            '${_hhmm(startT)} – ${_hhmm(endT)}';
 
     final tp = TextPainter(
       text: TextSpan(text: text, style: tooltipTextStyle),
@@ -341,12 +357,11 @@ class _HeartChartPainter extends CustomPainter {
     final bubbleH = tp.height + padding.vertical;
 
     final bx = x - bubbleW / 2;
-    final by = math.max(style.padding.top,
-        _yLocal(target.bucket.maxBpm, size) - bubbleH - 6);
+    final by = math.max(
+        style.padding.top, _yLocal(target.bucket.maxBpm, size) - bubbleH - 6);
 
     final rect = Rect.fromLTWH(
-      bx.clamp(style.padding.left,
-          size.width - style.padding.right - bubbleW),
+      bx.clamp(style.padding.left, size.width - style.padding.right - bubbleW),
       by,
       bubbleW,
       bubbleH,
@@ -392,7 +407,8 @@ double _xForGlobal(
   DateTime end,
 ) {
   final total = end.difference(start).inMilliseconds.toDouble();
-  final dx = (t.millisecondsSinceEpoch - start.millisecondsSinceEpoch).toDouble();
+  final dx =
+      (t.millisecondsSinceEpoch - start.millisecondsSinceEpoch).toDouble();
   final w = size.width - pad.left - pad.right;
   return pad.left + (dx / total) * w;
 }

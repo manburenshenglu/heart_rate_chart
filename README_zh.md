@@ -3,7 +3,7 @@
 一个轻量级的 Flutter 心率范围图组件，可显示**每小时区间柱状图**、**尖峰点**和**悬浮提示气泡**。  
 支持丰富的样式和行为自定义，适合健康数据可视化。
 
-> 使用提示：本组件可**直接适配 `health` 插件**（`package:health`）获取的心率数据。文末提供示例代码，帮助你把原始心率采样转换成本组件的 `BucketWithSpikes` 结构。
+> 使用提示：本组件可**直接适配 `health` 插件**（`https://pub.dev/packages/health`）获取的心率数据。文末提供示例代码，帮助你把原始心率采样转换成本组件的 `BucketWithSpikes` 结构。
 
 ![预览图](screenshots/preview.jpg)
 
@@ -64,7 +64,6 @@ SizedBox(
 ```dart
 // 假设你已从 health 插件获取到一堆心率点：List<HealthDataPoint> points
 // 下面将其转换为 HeartRateChart 所需的数据结构。
-import 'package:health/health.dart';
 import 'package:heart_rate_chart/heart_rate_chart.dart';
 
 List<BucketWithSpikes> bucketsFromHealthPoints(

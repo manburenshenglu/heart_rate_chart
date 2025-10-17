@@ -1,4 +1,4 @@
-## 1.1.0
+## 1.1.1
 - Added `xTimeLabelFormatter` to `HeartRateChartConfig`.
   - Allows full control over X-axis time label formatting using a `DateTime` formatter.
   - Default format remains `"02:00"`.
